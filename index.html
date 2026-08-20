@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Math Quest: Placement Prep</title>
+<style>
+:root{--bg:#f6f4ff;--card:#ffffff;--ink:#25233a;--muted:#6d6884;--accent:#7667e8;--accent2:#f3a65a;--good:#2f9e6f;--bad:#d95d68;--line:#e7e3f4;--shadow:0 12px 30px rgba(70,56,120,.10)}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#f7f5ff 0%,#fffaf4 100%);color:var(--ink)}
+header{padding:28px 18px 12px;text-align:center}.logo{font-size:34px;font-weight:800;letter-spacing:-1px}.sub{color:var(--muted);margin-top:6px}
+.wrap{max-width:1000px;margin:auto;padding:18px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);text-align:center}.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px}.worlds{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.world{border:1px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;background:#fff;transition:.2s}.world:hover{transform:translateY(-2px);border-color:#cfc8ff}.world.active{outline:3px solid rgba(118,103,232,.18);border-color:var(--accent)}.world h3{margin:6px 0;font-size:18px}.world p{margin:0;color:var(--muted);font-size:13px;line-height:1.35}.emoji{font-size:28px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:700;cursor:pointer}.primary{background:var(--accent);color:white}.secondary{background:#f1effc;color:var(--ink)}
+.quiz{display:none;margin-top:18px}.quiz.show{display:block}.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px}.pill{background:#f3f0ff;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:700;color:#5146ad}.bar{height:12px;background:#eeeaf9;border-radius:999px;overflow:hidden;margin:14px 0}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#a38df6);transition:.3s}
+.q{font-size:24px;font-weight:800;line-height:1.3;margin:18px 0}.answers{display:grid;gap:10px}.ans{border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px 16px;text-align:left;font-size:16px;cursor:pointer;transition:.15s}.ans:hover{border-color:#cfc8ff;background:#faf9ff}.ans.correct{border-color:#8ed0b4;background:#eefaf5}.ans.wrong{border-color:#f0abb1;background:#fff2f3}.ans:disabled{cursor:default}
+.feedback{display:none;margin-top:14px;border-radius:16px;padding:15px;line-height:1.45}.feedback.show{display:block}.feedback.good{background:#eefaf5;border:1px solid #b8e1cd}.feedback.bad{background:#fff2f3;border:1px solid #f1c2c6}.explain{margin-top:8px;color:#4b4760}.next{margin-top:14px;display:none}.next.show{display:inline-block}
+.summary{display:none;text-align:center;padding:22px}.summary.show{display:block}.badge{font-size:54px}.summary h2{margin:8px 0}.small{color:var(--muted);font-size:14px}
+@media(max-width:750px){.stats{grid-template-columns:repeat(2,1fr)}.worlds{grid-template-columns:1fr}.q{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="logo">🧭 Math Quest</div><div class="sub">Level up your entry-level math placement skills one challenge at a time.</div></header>
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b id="xp">0</b><span>XP</span></div>
+    <div class="stat"><b id="streak">0</b><span>Streak</span></div>
+    <div class="stat"><b id="correct">0</b><span>Correct</span></div>
+    <div class="stat"><b id="accuracy">0%</b><span>Accuracy</span></div>
+  </div>
+
+  <section class="panel" id="home">
+    <h2 style="margin-top:0">Choose your world</h2>
+    <div class="worlds" id="worlds"></div>
+    <div class="controls"><button class="btn primary" id="start">Start Quest</button><button class="btn secondary" id="mixed">🎲 Mixed Challenge</button></div>
+  </section>
+
+  <section class="panel quiz" id="quiz">
+    <div class="toprow"><span class="pill" id="topicPill">Topic</span><span class="small" id="counter">1 / 10</span></div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="q" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"><strong id="fbTitle"></strong><div class="explain" id="fbText"></div></div>
+    <button class="btn primary next" id="next">Next Challenge →</button>
+  </section>
+
+  <section class="panel summary" id="summary">
+    <div class="badge">🏆</div><h2>Quest Complete!</h2><p id="summaryText"></p><div class="controls" style="justify-content:center"><button class="btn primary" id="again">Play Again</button><button class="btn secondary" id="homeBtn">Choose Another World</button></div>
+  </section>
+</div>
+<script>
+const bank={
+"Arithmetic":{
+icon:"➕",desc:"Whole numbers, negatives, order of operations, and basic number sense.",qs:[
+{q:"Evaluate: 18 − 3 × 4",a:["60","6","48","15"],c:1,e:"Multiply before subtracting: 3 × 4 = 12, then 18 − 12 = 6.",w:["18 − 3 = 15, and 15 × 4 = 60, but multiplication must come before subtraction.","18 × 4 = 72 and 72 − 24 = 48 does not follow the original expression.","15 comes from subtracting 3 first, but order of operations requires multiplication first."]},
+{q:"What is −7 + 12?",a:["−19","5","19","−5"],c:1,e:"Starting at −7 and moving 12 units to the right lands at 5.",w:["Adding numbers with opposite signs means subtract their absolute values, not adding them to get −19.","The sum is positive because 12 has the greater absolute value; 19 would come from adding absolute values instead of subtracting.","12 − 7 = 5, and the sign follows 12, so the result is positive 5, not −5."]},
+{q:"Which number is greatest?",a:["−2","0","−9","−1"],c:1,e:"Zero is greater than every negative number.",w:["−2 is less than 0.","−9 is farther left on the number line than the other choices.","−1 is less than 0."]},
+{q:"Compute: 144 ÷ 12 + 5",a:["17","7","12","60"],c:0,e:"Divide first: 144 ÷ 12 = 12, then 12 + 5 = 17.",w:["7 does not equal 12 + 5.","12 is only the result of the division step; the +5 still remains.","60 comes from multiplying 12 × 5, but the expression asks you to add 5."]}
+]},
+"Fractions & Decimals":{
+icon:"🍕",desc:"Fraction operations, decimal place value, and conversions.",qs:[
+{q:"What is 3/4 + 1/8?",a:["4/12","7/8","1/2","5/8"],c:1,e:"Convert 3/4 to eighths: 3/4 = 6/8. Then 6/8 + 1/8 = 7/8.",w:["You cannot add denominators directly; 3/4 + 1/8 is not 4/12.","1/2 equals 4/8, which is smaller than 6/8 + 1/8.","5/8 would be 4/8 + 1/8, but 3/4 equals 6/8."]},
+{q:"Which decimal is equal to 5/8?",a:["0.58","0.625","0.8","0.52"],c:1,e:"5 ÷ 8 = 0.625.",w:["0.58 is fifty-eight hundredths, not five eighths.","0.8 equals 4/5, not 5/8.","0.52 equals 52/100 = 13/25, not 5/8."]},
+{q:"Compute: 2.4 × 0.5",a:["12","1.2","0.12","2.9"],c:1,e:"Multiplying by 0.5 means taking half. Half of 2.4 is 1.2.",w:["12 results from ignoring the decimal scale.","0.12 is one tenth of the correct product; 2.4 × 0.5 = 1.2.","2.9 comes from adding 0.5 instead of multiplying."]},
+{q:"Simplify 18/24.",a:["3/4","6/8","9/12","2/3"],c:0,e:"Divide numerator and denominator by their greatest common factor, 6: 18/24 = 3/4.",w:["6/8 is equivalent but not fully simplified; both numbers can still be divided by 2.","9/12 is equivalent but not fully simplified; both numbers can still be divided by 3.","2/3 is not equivalent because 18 × 3 = 54 while 24 × 2 = 48."]}
+]},
+"Percents & Ratios":{
+icon:"📊",desc:"Percent change, proportions, ratios, and real-world applications.",qs:[
+{q:"What is 25% of 80?",a:["20","25","32","60"],c:0,e:"25% = 0.25, and 0.25 × 80 = 20.",w:["25 is the percent itself, not 25% of 80.","32 is 40% of 80, not 25%.","60 is 75% of 80, not 25%."]},
+{q:"A shirt costs $50 and is discounted 20%. What is the sale price?",a:["$10","$30","$40","$60"],c:2,e:"20% of $50 is $10. Subtract the discount: $50 − $10 = $40.",w:["$10 is the amount of the discount, not the final price.","$30 would mean a $20 discount, which is 40% of $50.","A discount lowers the price, so $60 cannot be the sale price."]},
+{q:"The ratio of red to blue marbles is 3:5. If there are 15 red marbles, how many blue marbles are there?",a:["9","20","25","30"],c:2,e:"3 parts becomes 15, so each part is 5. Blue is 5 parts: 5 × 5 = 25.",w:["9 does not preserve the ratio 3:5.","20 would make the ratio 15:20 = 3:4, not 3:5.","30 would make the ratio 15:30 = 1:2, not 3:5."]},
+{q:"30 is what percent of 120?",a:["20%","25%","30%","40%"],c:1,e:"30 ÷ 120 = 0.25, and 0.25 = 25%.",w:["20% of 120 is 24, not 30.","30% of 120 is 36, not 30.","40% of 120 is 48, not 30."]}
+]},
+"Algebra":{
+icon:"🧩",desc:"Expressions, equations, variables, and basic algebraic reasoning.",qs:[
+{q:"Solve: x + 7 = 19",a:["10","12","26","−12"],c:1,e:"Subtract 7 from both sides: x = 19 − 7 = 12.",w:["10 + 7 = 17, not 19.","26 results from adding 7 instead of undoing it.","−12 + 7 = −5, not 19."]},
+{q:"Solve: 3x = 27",a:["9","24","30","81"],c:0,e:"Divide both sides by 3: x = 27 ÷ 3 = 9.",w:["3 × 24 = 72, not 27.","3 × 30 = 90, not 27.","81 is 27 × 3, but solving for x requires dividing by 3."]},
+{q:"Simplify: 4x + 3x − 2",a:["7x − 2","7x − 5","12x − 2","x − 2"],c:0,e:"4x and 3x are like terms, so they combine to 7x. The constant −2 stays separate.",w:["Only like terms combine; 3x and −2 cannot be combined into −5.","4x + 3x = 7x, not 12x.","4x + 3x does not cancel to x; it equals 7x."]},
+{q:"Solve: 2x + 5 = 17",a:["6","11","22","4"],c:0,e:"Subtract 5: 2x = 12. Then divide by 2: x = 6.",w:["If x = 11, then 2(11)+5 = 27, not 17.","22 is not the value of x; it comes from combining numbers without isolating the variable.","If x = 4, then 2(4)+5 = 13, not 17."]}
+]},
+"Geometry & Measurement":{
+icon:"📐",desc:"Perimeter, area, angles, and simple measurement skills.",qs:[
+{q:"A rectangle has length 8 and width 5. What is its area?",a:["13","26","40","80"],c:2,e:"Area of a rectangle is length × width: 8 × 5 = 40 square units.",w:["13 is 8 + 5, which is not area.","26 is the perimeter: 2(8 + 5) = 26.","80 is twice the actual area."]},
+{q:"A triangle has angles 50° and 60°. What is the third angle?",a:["70°","80°","90°","110°"],c:0,e:"Triangle angles total 180°. So 180 − 50 − 60 = 70°.",w:["50 + 60 + 80 = 190°, not 180°.","50 + 60 + 90 = 200°, not 180°.","50 + 60 + 110 = 220°, not 180°."]},
+{q:"What is the perimeter of a square with side length 7?",a:["14","28","49","21"],c:1,e:"A square has 4 equal sides, so perimeter = 4 × 7 = 28.",w:["14 counts only two sides.","49 is the area, 7 × 7, not the perimeter.","21 counts only three sides."]},
+{q:"How many centimeters are in 2.5 meters?",a:["25 cm","250 cm","2500 cm","0.25 cm"],c:1,e:"1 meter = 100 centimeters, so 2.5 × 100 = 250 centimeters.",w:["25 cm equals 0.25 m, not 2.5 m.","2500 cm equals 25 m, not 2.5 m.","0.25 cm is far smaller than 2.5 m."]}
+]},
+"Word Problems":{
+icon:"🗺️",desc:"Translate everyday situations into math and choose the right operation.",qs:[
+{q:"A student reads 18 pages on Monday and 27 pages on Tuesday. How many pages total?",a:["9","45","486","35"],c:1,e:"Total means add: 18 + 27 = 45 pages.",w:["9 is the difference, 27 − 18, not the total.","486 is the product, 18 × 27, not the total.","18 + 27 = 45, not 35."]},
+{q:"A car travels 180 miles in 3 hours at a constant rate. What is the average speed?",a:["60 mph","90 mph","540 mph","177 mph"],c:0,e:"Speed = distance ÷ time = 180 ÷ 3 = 60 mph.",w:["90 mph would cover 270 miles in 3 hours.","540 comes from multiplying 180 × 3 instead of dividing by time.","177 comes from subtracting 3 from 180, which does not give a rate."]},
+{q:"Five notebooks cost $15 total. At the same price per notebook, what do 8 notebooks cost?",a:["$18","$20","$24","$30"],c:2,e:"Each notebook costs $15 ÷ 5 = $3. Then 8 × $3 = $24.",w:["$18 would buy 6 notebooks at $3 each.","$20 would mean $2.50 each, not the given $3 each.","$30 would buy 10 notebooks at $3 each."]},
+{q:"A tank holds 40 liters and is 3/4 full. How many liters are in it?",a:["10","20","30","35"],c:2,e:"Three fourths of 40 is (3/4) × 40 = 30 liters.",w:["10 liters is one fourth of 40.","20 liters is one half of 40.","35 liters is seven eighths of 40, not three fourths."]}
+]}
+};
+let selected="Arithmetic", current=[], idx=0, xp=0, streak=0, right=0, attempted=0;
+const worlds=document.getElementById('worlds');
+function renderWorlds(){worlds.innerHTML='';Object.entries(bank).forEach(([name,d],i)=>{let el=document.createElement('div');el.className='world'+(name===selected?' active':'');el.innerHTML=`<div class="emoji">${d.icon}</div><h3>${name}</h3><p>${d.desc}</p>`;el.onclick=()=>{selected=name;renderWorlds()};worlds.appendChild(el)});}
+renderWorlds();
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function start(mixed=false){current=mixed?shuffle(Object.entries(bank).flatMap(([t,d])=>d.qs.map(q=>({...q,topic:t})))).slice(0,10):shuffle(bank[selected].qs.map(q=>({...q,topic:selected})));idx=0;document.getElementById('home').style.display='none';document.getElementById('summary').classList.remove('show');document.getElementById('quiz').classList.add('show');showQ();}
+function showQ(){let q=current[idx];document.getElementById('topicPill').textContent=q.topic;document.getElementById('counter').textContent=`${idx+1} / ${current.length}`;document.getElementById('fill').style.width=`${(idx/current.length)*100}%`;document.getElementById('question').textContent=q.q;let box=document.getElementById('answers');box.innerHTML='';q.a.forEach((txt,i)=>{let b=document.createElement('button');b.className='ans';b.textContent=txt;b.onclick=()=>answer(i,b);box.appendChild(b)});document.getElementById('feedback').className='feedback';document.getElementById('next').className='btn primary next';}
+function answer(choice,btn){let q=current[idx];attempted++;document.querySelectorAll('.ans').forEach(b=>b.disabled=true);let f=document.getElementById('feedback'), title=document.getElementById('fbTitle'), text=document.getElementById('fbText');if(choice===q.c){btn.classList.add('correct');right++;streak++;xp+=10+Math.min(streak,5)*2;title.textContent='Nice! +XP';text.textContent=q.e;f.className='feedback show good';}else{btn.classList.add('wrong');document.querySelectorAll('.ans')[q.c].classList.add('correct');streak=0;xp=Math.max(0,xp-2);title.textContent='Not quite — here’s why';let wrongIndex=choice<q.c?choice:choice-1;text.textContent=q.w[wrongIndex]+"  " + q.e;f.className='feedback show bad';}updateStats();document.getElementById('next').className='btn primary next show';}
+function updateStats(){document.getElementById('xp').textContent=xp;document.getElementById('streak').textContent=streak;document.getElementById('correct').textContent=right;document.getElementById('accuracy').textContent=attempted?Math.round(right/attempted*100)+'%':'0%'}
+document.getElementById('start').onclick=()=>start(false);document.getElementById('mixed').onclick=()=>start(true);document.getElementById('next').onclick=()=>{idx++;if(idx<current.length)showQ();else finish()};
+function finish(){document.getElementById('quiz').classList.remove('show');document.getElementById('fill').style.width='100%';let s=document.getElementById('summary');s.classList.add('show');let pct=Math.round((right/Math.max(attempted,1))*100);document.getElementById('summaryText').textContent=`You’ve earned ${xp} XP with ${right} correct answers out of ${attempted} attempts (${pct}% accuracy). Keep replaying worlds to build speed and confidence.`;}
+document.getElementById('again').onclick=()=>start(false);document.getElementById('homeBtn').onclick=()=>{document.getElementById('summary').classList.remove('show');document.getElementById('home').style.display='block'};
+</script>
+</body>
+</html>
